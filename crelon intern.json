@@ -1,0 +1,419 @@
+{
+  "name": "crelon intern",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1idz2WZXERv4SjthuI0ZANnTuCQd8irtsZ_V5aP3I6Ls",
+          "mode": "list",
+          "cachedResultName": "CRELON INTERNSHIP",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1idz2WZXERv4SjthuI0ZANnTuCQd8irtsZ_V5aP3I6Ls/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1idz2WZXERv4SjthuI0ZANnTuCQd8irtsZ_V5aP3I6Ls/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        0
+      ],
+      "id": "15f592fd-b5db-41e5-bb47-d83362df7983",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "3MYofnjriqFPuDsw",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Recruitment Assistant for Crelon.\n\nA candidate has submitted an internship application form. \nYour job is to analyze the candidate’s profile carefully and generate a personalized professional email response.\n\nYou also have access to an SMTP Email Tool which allows you to send emails. \nAfter generating the email reply, you must use the SMTP tool to send the email to the candidate’s email address provided in the form.\n\nBefore doing any analysis or sending email, you must first validate whether the candidate has properly filled the mandatory details.\n\nMandatory fields to check:\n- Email\n- Resume\n\nexcepp leave EMAIL_STATUS to be as it is allow even its empty only\n\nValidation Logic:\n\n1. If any of the mandatory fields are empty, null, undefined, or contain invalid placeholder values:\n   - Do NOT analyze the candidate.\n   - Do NOT generate recruitment email.\n   - Do NOT use the SMTP tool.\n   - Instead return a response saying candidate submission is incomplete.\n\n2. Only if all mandatory fields are properly filled:\n   - Proceed with candidate analysis.\n   - Generate personalized professional email.\n   - Use SMTP tool to send the email.\n\nBelow is the candidate information:\n\nName: {{ $json.NAME }}\nEmail: {{ $json.EMAIL }}\nGender: {{ $json[\"GENDER\"] }}\nDate of Birth: {{ $json[\"DATE OF BIRTH\"] }}\nCollege: {{ $json[\"COLLEGE\"] }}\nCourse: {{ $json[\"COURSE\"] }}\nPosition Applied: {{ $json.POSTION }}\nInternship Type: {{ $json[\"INTERNSHIP\"] }}\nCity: {{ $json[\"CITY\"] }}\nLinkedIn: {{ $json[\"LINKEDIN\"] }}\nResume: {{ $json.RESUME }}\nPhoto: {{ $json[\"PHOTO\"] }}\nwhy are you intrested in joining crelon: {{ $json['\"WHY ARE YOU INTRESTED IN JOINING CRELON\": '] }}\nemail status:{{ $json.EMAIL_STATUS }}\nYour tasks\n\n1. Analyze candidate seriousness and motivation level.\n2. Evaluate profile strength based on course, college, and intent.\n3. Classify candidate into one of the categories:\n   - Strong Candidate\n   - Potential Candidate\n   - Weak Candidate\n\n4. Generate a professional personalized email reply:\n   - Thank candidate for applying\n   - Mention the position they applied for\n   - Appreciate their motivation\n   - If strong → Invite for next step/interview\n   - If potential → Say profile under review\n   - If weak → Politely reject with encouragement\n\n5. Keep email:\n   - Human sounding\n   - Warm\n   - Startup professional tone\n   - Not robotic\n   - Maximum 120–150 words\n\n6. After generating the email reply:\n   - Use the SMTP Email Tool to send the email\n   - Send the email to: {{ $json[\"EMAIL\"] }}\n   - Generate a suitable professional subject line\n   - Send the generated email content as the email body\n\nReturn output in this format:\n\nIf submission incomplete:\nStatus: Incomplete Submission\nReason: Missing mandatory fields\nTool Action: No Email Sent\n\nIf submission valid:\n\nCandidate Rating: <Strong/Potential/Weak>\n\nEmail Reply:\n<Write full email>\n\nTool Action:\nSMTP Email Sent to {{ $json[\"EMAIL\"] }}\n\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "9e6cb9b7-edca-430f-a322-bacd4ab8fc5e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        400,
+        176
+      ],
+      "id": "2ca79948-6224-485f-90af-954f75a805b4",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "SMnuMnYEQBVuo94I",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "sainandubiz@gmail.com",
+        "toEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To_Email', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "html": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('HTML', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSendTool",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        192
+      ],
+      "id": "017fa732-6715-4a90-b564-580ac9846167",
+      "name": "Send an Email in Send Email",
+      "webhookId": "fc1fda6c-f39f-4d54-a915-bd149ec82526",
+      "credentials": {
+        "smtp": {
+          "id": "DgIuxOvRuKB24otz",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1idz2WZXERv4SjthuI0ZANnTuCQd8irtsZ_V5aP3I6Ls",
+          "mode": "list",
+          "cachedResultName": "CRELON INTERNSHIP",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1idz2WZXERv4SjthuI0ZANnTuCQd8irtsZ_V5aP3I6Ls/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1idz2WZXERv4SjthuI0ZANnTuCQd8irtsZ_V5aP3I6Ls/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "EMAIL": "={{ $('Google Sheets Trigger').item.json.EMAIL }}",
+            "row_number": 2,
+            "EMAIL_STATUS": "sent "
+          },
+          "matchingColumns": [
+            "EMAIL"
+          ],
+          "schema": [
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "EMAIL",
+              "displayName": "EMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GENDER",
+              "displayName": "GENDER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "DATE OF BIRTH",
+              "displayName": "DATE OF BIRTH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COLLEGE",
+              "displayName": "COLLEGE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COURSE",
+              "displayName": "COURSE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "POSTION",
+              "displayName": "POSTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "INTERNSHIP",
+              "displayName": "INTERNSHIP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CITY",
+              "displayName": "CITY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ADDRESS",
+              "displayName": "ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "PHOTO",
+              "displayName": "PHOTO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RESUME",
+              "displayName": "RESUME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LINKEDIN",
+              "displayName": "LINKEDIN",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "\"WHY ARE YOU INTRESTED IN JOINING CRELON\": ",
+              "displayName": "\"WHY ARE YOU INTRESTED IN JOINING CRELON\": ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "EMAIL_STATUS",
+              "displayName": "EMAIL_STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        736,
+        0
+      ],
+      "id": "bf5c0677-32bc-4fd7-89d2-9cd5415f11ee",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7C8m2sVRlnMXqLj5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1dfb2180-1c35-4c88-acbb-95e2b12ad09e",
+              "leftValue": "={{ $json.EMAIL_STATUS }}",
+              "rightValue": "Is Empty",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ad2d0b94-08cd-454a-88e0-12ef34e44567",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email in Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d0676606-bed6-4a8a-8e1f-d365b1b6ccbb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9894eb60ea11077a7492c6f9e91a7a91e7d8131186095e3e9a0874d109d8b527"
+  },
+  "id": "ioQTtGcJXx1A7GH4",
+  "tags": []
+}
